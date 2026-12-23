@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>İKİZ Türkçe split klavye</title>
+<title>Tıkır Türkçe split klavye</title>
 <meta name="description" content="Katlanır ayaklı, Türkçe Q ve F baskılı split klavye. Ön talep bırak.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e0e10">
-<meta property="og:title" content="İKİZ Türkçe split klavye">
+<meta property="og:title" content="Tıkır Türkçe split klavye">
 <meta property="og:description" content="Katlanır ayaklı, Türkçe Q ve F baskılı split klavye.">
 <meta property="og:image" content="https://feaksel.github.io/ikiz/img/hero_grafit.webp">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="img/simge.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/hero_grafit.webp">
 <style>
-:root{--bg:#0e0e10;--panel:#19191c;--field:#29292e;--ink:#f3f1ec;--soft:#bcb9c0;--amber:#ffb547;--err:#ff8f7a;
+:root{--bg:#0e0e10;--panel:#19191c;--field:#29292e;--ink:#f3f1ec;--soft:#bcb9c0;--amber:#ffa765;--err:#ff8f7a;
   --gap:112px;--pad:max(24px,calc((100vw - 1200px)/2));--display:'Unbounded',system-ui,sans-serif;
   --smooth:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;margin:0}
@@ -36,11 +36,12 @@ p{color:var(--soft)}
   transition:scale .15s var(--smooth),background-color .2s ease}
 .btn:active{scale:.97;transition-duration:.08s,.12s}
 .btn.primary{color:#1a1000;background:var(--amber)}
-@media(hover:hover){.btn:hover{background:#36363c}.btn.primary:hover{background:#ffc56e}}
+@media(hover:hover){.btn:hover{background:#36363c}.btn.primary:hover{background:#ffb884}}
 .btn:disabled{opacity:.6;cursor:default}
 
 nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:28px;height:64px;padding:0 var(--pad);background:var(--bg)}
-nav .logo{font:600 18px var(--display);text-decoration:none;margin-right:12px}
+nav .logo{padding:12px 0;margin-right:12px}
+nav .logo img{width:75px;height:20px}
 nav .l{font-size:15px;color:var(--soft);text-decoration:none;padding:10px 0}
 nav .l:hover{color:var(--ink)}
 nav .btn{margin-left:auto;min-height:40px;padding:0 16px;font-size:15px;transition:scale .15s var(--smooth),background-color .2s ease,opacity .15s,visibility .15s}
@@ -204,7 +205,7 @@ footer{padding:96px var(--pad) 40px;font-size:14px;color:var(--soft)}
 </head>
 <body>
 <nav aria-label="Ana menü">
-  <a class="logo" href="#">İKİZ</a>
+  <a class="logo" href="#"><img src="img/logo.svg" alt="Tıkır" width="75" height="20"></a>
   <a class="l" href="#ergonomi">Ergonomi</a>
   <a class="l" href="#parcalar">Parçalar</a>
   <a class="l" href="#sorular">Sorular</a>
@@ -217,7 +218,7 @@ footer{padding:96px var(--pad) 40px;font-size:14px;color:var(--soft)}
       <div><h1>Türkçe split klavye</h1><p>İki ayrı yarı sayesinde omuzların açık, bileklerin düz durur.</p></div>
       <a class="btn primary" id="heroCta" href="#talep">Ön talep bırak</a>
     </div>
-    <img src="img/hero_grafit.webp" alt="Mat siyah kasalı İKİZ split klavye" fetchpriority="high">
+    <img src="img/hero_grafit.webp" alt="Mat siyah kasalı Tıkır split klavye" fetchpriority="high">
   </header>
 
   <section id="ergonomi">
@@ -294,7 +295,7 @@ footer{padding:96px var(--pad) 40px;font-size:14px;color:var(--soft)}
             <div class="range"><input type="range" id="fiyat" name="fiyat" min="1500" max="12000" step="250" value="4500"><output id="fiyatout" for="fiyat" aria-live="off">4.500 ₺</output></div></div>
           <div class="fld"><label class="lbl" for="eposta">E-posta</label><input id="eposta" name="eposta" type="email" autocomplete="email" required maxlength="120" aria-describedby="err"></div>
           <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <div class="fld"><label class="consent"><input type="checkbox" name="kvkk" required aria-describedby="err"><span>E-postamın yalnızca İKİZ haberleri için kullanılmasını kabul ediyorum. İstediğim an çıkabilirim.</span><svg viewBox="0 0 10.17 10.17" aria-hidden="true"><path d="M1 5.52L3.92 9.17L9.17 1"/></svg></label></div>
+          <div class="fld"><label class="consent"><input type="checkbox" name="kvkk" required aria-describedby="err"><span>E-postamın KVKK kapsamında, yalnızca Tıkır haberleri için kullanılmasını kabul ediyorum. Ön talebimi istediğim an silebilirim.</span><svg viewBox="0 0 10.17 10.17" aria-hidden="true"><path d="M1 5.52L3.92 9.17L9.17 1"/></svg></label></div>
           <div class="send fld"><button class="btn primary" type="submit">Ön talebi gönder</button><div class="err" id="err" role="alert"></div></div>
         </form>
         <div id="done" tabindex="-1" hidden>
@@ -450,7 +451,7 @@ $('#undo').onclick = async e => {
 };
 $('#share').onclick = async () => {
   const u = location.href.split('#')[0];
-  if (navigator.share) navigator.share({ title: 'İKİZ Türkçe split klavye', url: u }).catch(() => {});
+  if (navigator.share) navigator.share({ title: 'Tıkır Türkçe split klavye', url: u }).catch(() => {});
   else { await navigator.clipboard.writeText(u); swapText($('#share').firstChild, 'Bağlantı kopyalandı'); }
 };
 </script>
