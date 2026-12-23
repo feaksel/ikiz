@@ -168,6 +168,7 @@ input[aria-invalid=true]{border-color:var(--err)}
 @keyframes ok-draw{to{stroke-dashoffset:0}}
 .hp{position:absolute;left:-9999px}
 #done{display:grid;gap:20px;justify-items:start}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
 [hidden]{display:none!important}
 
 details{border-top:1px solid #333338}
@@ -300,7 +301,8 @@ footer{padding:96px var(--pad) 40px;font-size:14px;color:var(--soft)}
           <svg class="ok" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="20" d="M8 25L19 36L40 13"/></svg>
           <h2>Ön talebin alındı</h2>
           <p>Fiyat ve tarih belli olunca haber vereceğiz.</p>
-          <button class="btn" id="share" type="button"><span class="swap">Tasarımını paylaş</span></button>
+          <div class="acts"><button class="btn" id="share" type="button"><span class="swap">Tasarımını paylaş</span></button>
+            <div class="fld"><button class="btn" id="undo" type="button">Ön talebimi sil</button></div></div>
         </div>
       </div>
     </div>
@@ -312,6 +314,7 @@ footer{padding:96px var(--pad) 40px;font-size:14px;color:var(--soft)}
       <details><summary>Alışmak ne kadar sürer?</summary><p>İlk günlerde yavaşlarsın. Çoğu kişi birkaç hafta içinde eski hızına döner. Kutudan Türkçe bir alışma planı çıkar.</p></details>
       <details><summary>Tuşların görevini değiştirebilir miyim?</summary><p>Evet, tarayıcıdan. QMK ve VIA ile çalışır.</p></details>
       <details><summary>Fiyatı nasıl belirlenecek?</summary><p>Formda verdiğin cevaplara göre.</p></details>
+      <details><summary>E-postam nerede duruyor?</summary><p>Cloudflare üzerindeki veritabanımızda. Yalnızca haber vermek için kullanırız. Ön talebini bu sayfadan silebilirsin.</p></details>
       <details><summary>Garantisi var mı?</summary><p>2 yıl. Servis ve yedek parça Türkiye'de.</p></details>
     </div>
   </section>
@@ -320,9 +323,8 @@ footer{padding:96px var(--pad) 40px;font-size:14px;color:var(--soft)}
 <footer>Tuş düzeni, MIT lisanslı <a href="https://github.com/mattdibi/redox-keyboard" rel="noopener">Redox</a> projesinden uyarlandı.</footer>
 
 <script>
-// ponytail: no backend yet. Paste a Formspree / Google Apps Script / own API URL here and every
-// submission is POSTed as JSON. Left empty, submissions stay in this browser's localStorage (demo only).
-const ENDPOINT = '';
+// Cloudflare Worker + D1, source in talep-sitesi/form
+const API = 'https://klavye-talep.feaksel.workers.dev/talep';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, MOB = matchMedia('(max-width: 720px)').matches;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -420,21 +422,32 @@ f.addEventListener('submit', async e => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail(f.eposta, f.eposta, 'Geçerli bir e-posta yaz.');
   if (!d.get('kvkk')) return fail(f.kvkk, $('.consent'), 'Göndermek için onay kutusunu işaretle.');
   const data = Object.fromEntries([...new Set(d.keys())].filter(k => k !== 'website').map(k => [k, k === 'agri' ? d.getAll(k) : d.get(k)]));
-  data.eposta = email; data.zaman = new Date().toISOString(); data.kaynak = location.href;
+  data.eposta = email;
   const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
   try {
-    if (ENDPOINT) {
-      const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
-      if (!r.ok) throw new Error(r.status);
-    } else {
-      const all = JSON.parse(localStorage.getItem('ikiz-talepler') || '[]'); all.push(data);
-      localStorage.setItem('ikiz-talepler', JSON.stringify(all));
-    }
-    f.hidden = true; $('#done').hidden = false; $('#done').focus({ preventScroll: true }); $('#talep').scrollIntoView();
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    if (!r.ok) throw new Error(r.status);
+    ({ id: saved } = await r.json()); try { localStorage.setItem(SAVED, saved); } catch {}
+    sent(true); $('#done').focus({ preventScroll: true }); $('#talep').scrollIntoView();
   } catch (x) {
-    say(btn, 'Gönderilemedi. Bağlantını kontrol edip tekrar dene.'); btn.disabled = false;
+    say(btn, 'Gönderilemedi. Bağlantını kontrol edip tekrar dene.');
   }
+  btn.disabled = false;
 });
+// a returning visitor sees that the request is in, and can delete it
+const SAVED = 'on-talep-id', sent = on => { f.hidden = on; $('#done').hidden = !on; };
+let saved = null; try { saved = localStorage.getItem(SAVED); } catch {}
+if (saved) sent(true);
+$('#undo').onclick = async e => {
+  const b = e.currentTarget; b.disabled = true; err.textContent = '';
+  try {
+    const r = await fetch(`${API}/${saved}`, { method: 'DELETE' });
+    if (!r.ok) throw new Error(r.status);
+    try { localStorage.removeItem(SAVED); } catch {}
+    f.kvkk.checked = false; sent(false); f.eposta.focus();
+  } catch { say(b, 'Silinemedi. Bağlantını kontrol edip tekrar dene.'); }
+  b.disabled = false;
+};
 $('#share').onclick = async () => {
   const u = location.href.split('#')[0];
   if (navigator.share) navigator.share({ title: 'İKİZ Türkçe split klavye', url: u }).catch(() => {});
