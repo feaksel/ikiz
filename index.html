@@ -17,7 +17,8 @@
 <link rel="preload" as="image" href="img/hero_grafit.webp">
 <style>
 :root{--bg:#0e0e10;--panel:#19191c;--field:#29292e;--ink:#f3f1ec;--soft:#bcb9c0;--amber:#ffb547;--err:#ff8f7a;
-  --gap:112px;--pad:max(24px,calc((100vw - 1200px)/2));--display:'Unbounded',system-ui,sans-serif}
+  --gap:112px;--pad:max(24px,calc((100vw - 1200px)/2));--display:'Unbounded',system-ui,sans-serif;
+  --smooth:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
 body{font:500 17px/1.5 'Manrope',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
@@ -31,17 +32,19 @@ p{color:var(--soft)}
 :focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:0;border-radius:10px;cursor:pointer;
-  font:700 16px 'Manrope',system-ui,sans-serif;text-decoration:none;white-space:nowrap;color:var(--ink);background:var(--field)}
-.btn:hover{background:#36363c}
+  font:700 16px 'Manrope',system-ui,sans-serif;text-decoration:none;white-space:nowrap;color:var(--ink);background:var(--field);
+  transition:scale .15s var(--smooth),background-color .2s ease}
+.btn:active{scale:.97;transition-duration:.08s,.12s}
 .btn.primary{color:#1a1000;background:var(--amber)}
-.btn.primary:hover{background:#ffc56e}
+@media(hover:hover){.btn:hover{background:#36363c}.btn.primary:hover{background:#ffc56e}}
 .btn:disabled{opacity:.6;cursor:default}
 
 nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:28px;height:64px;padding:0 var(--pad);background:var(--bg)}
 nav .logo{font:600 18px var(--display);text-decoration:none;margin-right:12px}
 nav .l{font-size:15px;color:var(--soft);text-decoration:none;padding:10px 0}
 nav .l:hover{color:var(--ink)}
-nav .btn{margin-left:auto;min-height:40px;padding:0 16px;font-size:15px}
+nav .btn{margin-left:auto;min-height:40px;padding:0 16px;font-size:15px;transition:scale .15s var(--smooth),background-color .2s ease,opacity .15s,visibility .15s}
+nav .btn.away{opacity:0;visibility:hidden}
 
 .hero{display:flex;flex-direction:column;height:calc(100svh - 64px);min-height:540px}
 .hero .copy{display:flex;justify-content:space-between;align-items:end;gap:24px 48px;padding:28px var(--pad) 32px}
@@ -65,35 +68,104 @@ figcaption{margin-top:16px}
 .player{aspect-ratio:16/10}
 .player video{opacity:0}
 .player video.on{opacity:1}
-.player .btn{position:absolute;left:20px;bottom:20px;z-index:3;min-width:150px}
+.media .ctl{position:absolute;left:20px;bottom:20px;z-index:3}
+.player .btn{min-width:150px}
+#tent .seg{width:220px}
 .tag{position:absolute;z-index:2;padding:5px 12px;border-radius:8px;font-size:15px;font-weight:700;white-space:nowrap;background:var(--bg);
   transform:translateY(-50%);opacity:0;transition:opacity .3s}
 .tag.on{opacity:1}
 .tag::before{content:"";position:absolute;right:100%;top:50%;width:26px;height:1px;background:var(--ink)}
 
-.order{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:start}
+.order{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:start}
 .view{aspect-ratio:4/3;position:sticky;top:88px}
 .view img{transition:opacity .35s}
-form{display:grid;gap:28px}
+form{display:grid;gap:32px}
 fieldset{border:0;padding:0;min-width:0}
 legend,.lbl{display:block;padding:0;margin-bottom:10px;font-size:16px;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips label{position:relative}
-.chips input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.chips span{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 15px;border-radius:10px;background:var(--field);font-size:15px}
-.chips label:hover span{background:#36363c}
-.chips input:checked+span{background:var(--ink);color:#141416}
-.chips input:focus-visible+span{outline:2px solid var(--amber);outline-offset:3px}
-.sw{width:16px;height:16px;border-radius:4px;box-shadow:0 0 0 1px #8886;flex:none}
+
+/* photo swatches */
+.sws{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.sws label{position:relative;text-align:center;font-size:15px;line-height:1.3;color:var(--soft);transition:color .25s var(--smooth)}
+.sws img{height:auto;aspect-ratio:4/3;margin-bottom:8px;border-radius:10px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px transparent;transition:box-shadow .25s var(--smooth),scale .15s var(--smooth)}
+.sws label:has(:checked){color:var(--ink)}
+.sws label:has(:checked) img{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.sws label:active img{scale:.97}
+.sws label:has(:focus-visible) img{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--amber)}
+.sws input,.seg input,.chips input{position:absolute;inset:0;z-index:2;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+
+/* segmented control: the sliding pill is "Tabs sliding" from transitions.dev, driven by :has() instead of JS */
+.seg{--i:0;position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:4px;border-radius:12px;background:var(--panel)}
+.seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n));border-radius:9px;background:var(--ink);
+  transform:translateX(calc(var(--i)*100%));transition:transform .25s var(--smooth)}
+.seg:has(label:nth-child(2) :checked){--i:1}
+.seg:has(label:nth-child(3) :checked){--i:2}
+.seg label,.chips label{position:relative;display:grid;place-items:center;min-height:44px;padding:4px 8px;text-align:center;font-size:15px;line-height:1.25}
+.seg label{color:var(--soft);transition:color .25s var(--smooth)}
+.seg label:has(:checked){color:#141416}
+.seg span{position:relative}
+@media(hover:hover){.seg label:not(:has(:checked)):hover{color:var(--ink)}}
+.seg label:has(:focus-visible),.chips label:has(:focus-visible){outline:2px solid var(--amber);outline-offset:2px;border-radius:10px}
+
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chips label{border-radius:10px;background:var(--field);transition:background-color .2s ease,color .2s ease,scale .15s var(--smooth)}
+.chips label:active{scale:.97}
+.chips label:has(:checked){background:var(--ink);color:#141416}
+
+.head{display:flex;align-items:center;gap:4px;margin-bottom:10px}
+.head .lbl{margin:0}
+.info{width:32px;height:32px;margin:-4px 0;padding:7px;border:0;border-radius:8px;color:var(--soft);background:none;cursor:pointer;anchor-name:--paket}
+.info:hover{color:var(--ink)}
+.info svg{display:block}
+#paketler{position-anchor:--paket;position-area:top span-right;position-try-fallbacks:flip-block;margin:0 0 6px;border:0;padding:14px 16px;width:330px;max-width:calc(100% - 24px);
+  border-radius:10px;font-size:15px;color:#141416;background:var(--ink);opacity:0;scale:.98;transform-origin:0 100%;
+  transition:opacity .15s ease-out,scale .15s ease-out,display .15s allow-discrete,overlay .15s allow-discrete}
+@supports not (position-area:top){#paketler{margin:auto}}
+#paketler:popover-open{opacity:1;scale:1}
+@starting-style{#paketler:popover-open{opacity:0;scale:.98}}
+
 .range{display:flex;align-items:center;gap:20px}
-.range input{flex:1;min-width:0;height:32px;accent-color:var(--ink)}
-.range output{min-width:92px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-input[type=email]{width:100%;height:50px;padding:0 16px;border:1px solid #77747e;border-radius:10px;font:inherit;color:var(--ink);background:none}
+.range input{--p:0%;flex:1;min-width:0;height:32px;margin:0;appearance:none;background:none;cursor:pointer;border-radius:8px}
+.range input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--p),var(--field) var(--p))}
+.range input::-moz-range-track{height:6px;border-radius:3px;background:var(--field)}
+.range input::-moz-range-progress{height:6px;border-radius:3px;background:var(--ink)}
+.range input::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--ink);transition:scale .18s var(--smooth)}
+.range input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--ink);transition:scale .18s var(--smooth)}
+.range input:active::-webkit-slider-thumb{scale:1.12}
+.range input:active::-moz-range-thumb{scale:1.12}
+.range output{min-width:92px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:pre}
+/* "Number subtle change" from transitions.dev */
+.slot{position:relative;display:inline-block}
+.slot b{display:inline-block;font-weight:inherit;animation:num-in .455s var(--smooth) both}
+.slot i{position:absolute;inset:0;font-style:normal;animation:num-out .455s var(--smooth) both}
+@keyframes num-in{from{transform:translateY(calc(.14em*var(--dir)));opacity:0;filter:blur(.042em)}}
+@keyframes num-out{to{transform:translateY(calc(-.14em*var(--dir)));opacity:0;filter:blur(.042em)}}
+input[type=email]{width:100%;height:50px;padding:0 16px;border:1px solid #77747e;border-radius:10px;font:inherit;color:var(--ink);background:none;transition:border-color .15s ease-out}
 input[aria-invalid=true]{border-color:var(--err)}
-.err{color:var(--err);font-size:15px;min-height:1.5em;margin-top:6px}
+.fld{position:relative}
+.err{position:absolute;top:100%;left:0;margin-top:4px;color:var(--err);font-size:15px}
 .consent{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--soft);cursor:pointer}
-.consent input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--ink)}
-.send{display:grid}
+/* "Checkbox check" from transitions.dev */
+.consent{position:relative}
+.consent input{appearance:none;width:22px;height:22px;margin:1px 0 0;flex:none;border:1px solid #77747e;border-radius:6px;cursor:pointer;transition:background-color .15s var(--smooth),border-color .15s var(--smooth)}
+.consent input:checked{background:var(--ink);border-color:var(--ink)}
+.consent input[aria-invalid=true]{border-color:var(--err)}
+.consent svg{position:absolute;left:5px;top:6px;width:12px;height:12px;pointer-events:none}
+.consent path{fill:none;stroke:#141416;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:15;stroke-dashoffset:15;opacity:0;transition:stroke-dashoffset .15s var(--smooth),opacity 0s .15s}
+.consent input:checked~svg path{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .35s var(--smooth)}
+.send{display:grid;margin:8px 0}
+/* "Error state shake" from transitions.dev */
+.shake{animation:shake .28s linear}
+@keyframes shake{0%,28.57%,57.14%,78.57%,100%{animation-timing-function:var(--smooth)}0%,100%{transform:none}28.57%{transform:translateX(6px)}57.14%{transform:translateX(-6px)}78.57%{transform:translateX(4px)}}
+/* "Text states swap" from transitions.dev */
+.swap{display:inline-block;transition:transform .15s ease-in-out,filter .15s ease-in-out,opacity .15s ease-in-out}
+.swap.out{transform:translateY(-4px);filter:blur(2px);opacity:0}
+.swap.in{transform:translateY(4px);filter:blur(2px);opacity:0;transition:none}
+/* "Success check" from transitions.dev */
+.ok{width:56px;height:56px;animation:ok-in .5s var(--smooth) both,ok-bob .5s cubic-bezier(.34,1.35,.64,1) both}
+.ok path{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;animation:ok-draw .5s var(--smooth) .08s forwards}
+@keyframes ok-in{from{opacity:0;transform:rotate(80deg);filter:blur(10px)}}
+@keyframes ok-bob{from{translate:0 40px}}
+@keyframes ok-draw{to{stroke-dashoffset:0}}
 .hp{position:absolute;left:-9999px}
 #done{display:grid;gap:20px;justify-items:start}
 [hidden]{display:none!important}
@@ -101,8 +173,12 @@ input[aria-invalid=true]{border-color:var(--err)}
 details{border-top:1px solid #333338}
 summary{display:flex;justify-content:space-between;gap:20px;padding:20px 0;cursor:pointer;font-weight:700;font-size:18px;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"";width:9px;height:9px;margin:6px 4px 0;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+summary::after{content:"";width:9px;height:9px;margin:6px 4px 0;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;transition:transform .25s var(--smooth)}
 details[open] summary::after{transform:translateY(5px) rotate(225deg)}
+/* "Accordion expand" from transitions.dev, on native <details> */
+details{interpolate-size:allow-keywords}
+details::details-content{height:0;opacity:0;overflow:clip;transition:height .25s var(--smooth),opacity .25s var(--smooth),content-visibility .25s allow-discrete}
+details[open]::details-content{height:auto;opacity:1}
 summary:hover::after{border-color:var(--ink)}
 details p{padding-bottom:24px}
 footer{padding:96px var(--pad) 40px;font-size:14px;color:var(--soft)}
@@ -119,9 +195,10 @@ footer{padding:96px var(--pad) 40px;font-size:14px;color:var(--soft)}
   .wide .media{aspect-ratio:1}
   .order{grid-template-columns:1fr;gap:24px}
   .view{position:relative;top:0}
+  .sws{gap:10px}
 }
-@media(max-width:720px){.player{aspect-ratio:4/5}.player .btn{left:12px;bottom:12px}.tag{font-size:13px;padding:3px 9px}.tag::before{width:16px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(max-width:720px){.player{aspect-ratio:4/5}.media .ctl{left:12px;bottom:12px}.tag{font-size:13px;padding:3px 9px}.tag::before{width:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{transition:none!important;animation-duration:1ms!important;animation-delay:0s!important}details::details-content{transition:none}}
 </style>
 </head>
 <body>
@@ -145,7 +222,8 @@ footer{padding:96px var(--pad) 40px;font-size:14px;color:var(--soft)}
   <section id="ergonomi">
     <h2>Ergonomi</h2>
     <div class="tiles">
-      <figure class="wide"><div class="media"><img src="img/loop_tent.webp" alt=""><video data-src="img/loop_tent.mp4" muted loop playsinline preload="none" aria-label="Ayaklar açılıyor, iki yarı eğiliyor"></video></div>
+      <figure class="wide"><div class="media" id="tent"><img src="img/loop_tent.webp" alt=""><video id="vTent" muted playsinline preload="none" aria-label="Ayakları katlanan iki yarı"></video>
+        <div class="seg ctl" style="--n:2" role="radiogroup" aria-label="Ayaklar"><label><input type="radio" name="ayak" value="0" checked><span>Kapalı</span></label><label><input type="radio" name="ayak" value="1"><span>Açık</span></label></div></div>
         <figcaption><h3>Katlanır ayaklar</h3><p>Ayakları açınca klavye yaklaşık 9° yana eğilir.</p></figcaption></figure>
       <figure class="half"><div class="media"><img src="img/top.webp" alt="Tek kabloyla bağlı iki yarının üstten görünümü" loading="lazy"></div>
         <figcaption><h3>Ayarlanabilir aralık</h3><p>Yarıları omuz genişliğinde aç, istediğin açıya çevir.</p></figcaption></figure>
@@ -160,7 +238,7 @@ footer{padding:96px var(--pad) 40px;font-size:14px;color:var(--soft)}
       <img src="img/ex_first.webp" alt="" id="poster">
       <video id="vOpen" muted playsinline preload="none" aria-label="Klavye parçalarına ayrılıyor"></video>
       <video id="vClose" muted playsinline preload="none" aria-label="Parçalar birleşiyor"></video>
-      <button class="btn" id="play" type="button">Parçalara ayır</button>
+      <button class="btn ctl" id="play" type="button"><span class="swap">Parçalara ayır</span></button>
     </div>
     <div class="tiles">
       <figure><div class="media"><img src="img/loop_switch.webp" alt=""><video data-src="img/loop_switch.mp4" muted loop playsinline preload="none" aria-label="Switch yuvasından çıkarılıyor"></video></div>
@@ -178,28 +256,30 @@ footer{padding:96px var(--pad) 40px;font-size:14px;color:var(--soft)}
       <div>
         <form id="f" novalidate>
           <div><h2>Ön talep bırak</h2><p style="margin-top:12px">Ödeme yok. Fiyat ve tarih belli olunca haber veririz.</p></div>
-          <fieldset><legend>Kasa</legend><div class="chips">
-            <label><input type="radio" name="renk" value="grafit" checked><span><i class="sw" style="background:#1d1d21"></i>Grafit</span></label>
-            <label><input type="radio" name="renk" value="bambu"><span><i class="sw" style="background:#d3a566"></i>Bambu</span></label>
-            <label><input type="radio" name="renk" value="duman"><span><i class="sw" style="background:#777b84"></i>Duman</span></label>
-            <label><input type="radio" name="renk" value="beyaz"><span><i class="sw" style="background:#fff"></i>Beyaz</span></label>
+          <fieldset><legend>Kasa</legend><div class="sws">
+            <label><input type="radio" name="renk" value="grafit" checked><img src="img/sw_grafit.webp" alt="" width="264" height="198">Grafit</label>
+            <label><input type="radio" name="renk" value="bambu"><img src="img/sw_bambu.webp" alt="" width="264" height="198">Bambu</label>
+            <label><input type="radio" name="renk" value="duman"><img src="img/sw_duman.webp" alt="" width="264" height="198">Duman</label>
+            <label><input type="radio" name="renk" value="beyaz"><img src="img/sw_beyaz.webp" alt="" width="264" height="198">Beyaz</label>
           </div></fieldset>
-          <fieldset><legend>Tuş takımı</legend><div class="chips">
-            <label><input type="radio" name="tus_renk" value="fildisi" checked><span><i class="sw" style="background:#ece6da"></i>Fildişi</span></label>
-            <label><input type="radio" name="tus_renk" value="gece"><span><i class="sw" style="background:#2e2f34"></i>Gece</span></label>
-            <label><input type="radio" name="tus_renk" value="adacayi"><span><i class="sw" style="background:#b4c09d"></i>Adaçayı</span></label>
+          <fieldset><legend>Tuş takımı</legend><div class="sws">
+            <label><input type="radio" name="tus_renk" value="fildisi" checked><img src="img/sw_fildisi.webp" alt="" width="264" height="198">Fildişi</label>
+            <label><input type="radio" name="tus_renk" value="gece"><img src="img/sw_gece.webp" alt="" width="264" height="198">Gece</label>
+            <label><input type="radio" name="tus_renk" value="adacayi"><img src="img/sw_adacayi.webp" alt="" width="264" height="198">Adaçayı</label>
           </div></fieldset>
-          <fieldset><legend>Tuş baskısı</legend><div class="chips">
+          <fieldset><legend>Tuş baskısı</legend><div class="seg" style="--n:3">
             <label><input type="radio" name="keycap" value="tr-q" checked><span>Türkçe Q</span></label>
             <label><input type="radio" name="keycap" value="tr-f"><span>Türkçe F</span></label>
             <label><input type="radio" name="keycap" value="blank"><span>Baskısız</span></label>
           </div></fieldset>
-          <fieldset><legend>Paket</legend><div class="chips">
+          <div role="radiogroup" aria-labelledby="lp"><div class="head"><span class="lbl" id="lp">Paket</span><button class="info" type="button" popovertarget="paketler" aria-label="Paketlerde neler var?"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="9" r="7.2"/><path d="M9 8.4v4M9 5.6v.01"/></svg></button></div>
+            <div id="paketler" popover>Ayaklar her pakette var. Bilek yastığı yalnızca kullanıma hazır pakette. Kendin lehimlersen Türkçe montaj rehberi de gelir.</div>
+            <div class="seg" style="--n:3">
             <label><input type="radio" name="paket" value="hazir" checked><span>Kullanıma hazır</span></label>
             <label><input type="radio" name="paket" value="iskelet"><span>Switch ve tuş olmadan</span></label>
             <label><input type="radio" name="paket" value="kit"><span>Kendim lehimlerim</span></label>
-          </div></fieldset>
-          <fieldset><legend>Bilgisayara bağlantı</legend><div class="chips">
+          </div></div>
+          <fieldset><legend>Bilgisayara bağlantı</legend><div class="seg" style="--n:3">
             <label><input type="radio" name="baglanti" value="kablolu"><span>Kablolu</span></label>
             <label><input type="radio" name="baglanti" value="kablosuz"><span>Kablosuz</span></label>
             <label><input type="radio" name="baglanti" value="farketmez" checked><span>Fark etmez</span></label>
@@ -210,16 +290,17 @@ footer{padding:96px var(--pad) 40px;font-size:14px;color:var(--soft)}
             <label><input type="checkbox" name="agri" value="serce"><span>Serçe parmak</span></label>
           </div></fieldset>
           <div><label class="lbl" for="fiyat">En fazla ne kadar ödersin?</label>
-            <div class="range"><input type="range" id="fiyat" name="fiyat" min="1500" max="12000" step="250" value="4500"><output id="fiyatout" for="fiyat">4.500 ₺</output></div></div>
-          <div><label class="lbl" for="eposta">E-posta</label><input id="eposta" name="eposta" type="email" autocomplete="email" required maxlength="120" aria-describedby="err"></div>
+            <div class="range"><input type="range" id="fiyat" name="fiyat" min="1500" max="12000" step="250" value="4500"><output id="fiyatout" for="fiyat" aria-live="off">4.500 ₺</output></div></div>
+          <div class="fld"><label class="lbl" for="eposta">E-posta</label><input id="eposta" name="eposta" type="email" autocomplete="email" required maxlength="120" aria-describedby="err"></div>
           <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <label class="consent"><input type="checkbox" name="kvkk" required><span>E-postamın yalnızca İKİZ haberleri için kullanılmasını kabul ediyorum. İstediğim an çıkabilirim.</span></label>
-          <div class="send"><button class="btn primary" type="submit">Ön talebi gönder</button><div class="err" id="err" role="alert"></div></div>
+          <div class="fld"><label class="consent"><input type="checkbox" name="kvkk" required aria-describedby="err"><span>E-postamın yalnızca İKİZ haberleri için kullanılmasını kabul ediyorum. İstediğim an çıkabilirim.</span><svg viewBox="0 0 10.17 10.17" aria-hidden="true"><path d="M1 5.52L3.92 9.17L9.17 1"/></svg></label></div>
+          <div class="send fld"><button class="btn primary" type="submit">Ön talebi gönder</button><div class="err" id="err" role="alert"></div></div>
         </form>
         <div id="done" tabindex="-1" hidden>
+          <svg class="ok" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="20" d="M8 25L19 36L40 13"/></svg>
           <h2>Ön talebin alındı</h2>
           <p>Fiyat ve tarih belli olunca haber vereceğiz.</p>
-          <button class="btn" id="share" type="button">Tasarımını paylaş</button>
+          <button class="btn" id="share" type="button"><span class="swap">Tasarımını paylaş</span></button>
         </div>
       </div>
     </div>
@@ -229,7 +310,6 @@ footer{padding:96px var(--pad) 40px;font-size:14px;color:var(--soft)}
     <h2>Sorular</h2>
     <div>
       <details><summary>Alışmak ne kadar sürer?</summary><p>İlk günlerde yavaşlarsın. Çoğu kişi birkaç hafta içinde eski hızına döner. Kutudan Türkçe bir alışma planı çıkar.</p></details>
-      <details><summary>Paketlerde neler var?</summary><p>Ayaklar her pakette var. Bilek yastığı yalnızca kullanıma hazır pakette. Kendin lehimlersen Türkçe montaj rehberi de gelir.</p></details>
       <details><summary>Tuşların görevini değiştirebilir miyim?</summary><p>Evet, tarayıcıdan. QMK ve VIA ile çalışır.</p></details>
       <details><summary>Fiyatı nasıl belirlenecek?</summary><p>Formda verdiğin cevaplara göre.</p></details>
       <details><summary>Garantisi var mı?</summary><p>2 yıl. Servis ve yedek parça Türkiye'de.</p></details>
@@ -247,15 +327,33 @@ const ENDPOINT = '';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, MOB = matchMedia('(max-width: 720px)').matches;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
+addEventListener('touchstart', () => {}, { passive: true }); // iOS only applies :active while a touch listener exists
+const swapText = (el, t) => { el.classList.add('out'); setTimeout(() => { el.textContent = t; el.classList.replace('out', 'in'); void el.offsetHeight; el.classList.remove('in'); }, 150); };
+
 // ---------- one primary button per view: the menu one steps aside for the hero and form buttons ----------
 const seen = new Set();
-const ctaIo = new IntersectionObserver(es => { es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target)); $('#cta').style.visibility = seen.size ? 'hidden' : ''; }, { rootMargin: '-64px 0px 0px' });
+const ctaIo = new IntersectionObserver(es => { es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target)); $('#cta').classList.toggle('away', seen.size > 0); }, { rootMargin: '-64px 0px 0px' });
 [$('#heroCta'), $('.order')].forEach(el => ctaIo.observe(el));
 
 // ---------- looping clips: load + play only while on screen ----------
 const vis = new IntersectionObserver(es => es.forEach(e => { const v = e.target;
   if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (!reduced) v.play().catch(() => {}); } else v.pause(); }), { threshold: .3 });
 $$('video[data-src]').forEach(v => vis.observe(v));
+
+// ---------- legs: one clip holds both moves (0 to MID opens, MID to end is the same frames reversed) ----------
+const tent = $('#vTent'), MID = 47.5 / 24;
+let stopAt = 0;
+function fold(open) {
+  const end = tent.duration || 2 * MID, t = tent.currentTime, first = t < MID + .03;
+  stopAt = open ? MID : end;
+  if (reduced) { tent.currentTime = open ? MID : 0; return; }
+  if (open !== first) tent.currentTime = Math.max(0, 2 * MID - t);      // turn around at the same leg position
+  tent.play().then(() => requestAnimationFrame(watchLegs), () => { tent.currentTime = open ? MID : 0; });
+}
+function watchLegs() { if (tent.paused) return; if (stopAt === MID && tent.currentTime >= MID && tent.currentTime < MID + .5) tent.pause(); else requestAnimationFrame(watchLegs); }
+$$('input[name=ayak]').forEach(r => r.addEventListener('change', () => fold(r.value === '1')));
+new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { tent.src = 'img/loop_tent.mp4'; ob.disconnect(); } }, { rootMargin: '600px' }).observe(tent);
+new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); setTimeout(() => { const o = $('input[name=ayak][value="1"]'); if (!o.checked) { o.checked = true; fold(true); } }, 500); } }, { threshold: .6 }).observe(tent);
 
 // ---------- explode player: tap to take apart / put back ----------
 const X = MOB ? '_m' : '';
@@ -268,7 +366,7 @@ const place = () => { if (!L) return; const h = player.clientHeight, w = player.
   tags.forEach((el, n) => { const y = prev = Math.min(L[n][1] * h, prev - gap); el.style.left = Math.min(L[n][0] * w + off, w - el.offsetWidth - 8) + 'px'; el.style.top = y + 'px'; }); };
 fetch(`img/labels${X}.json`).then(r => r.json()).then(j => { L = j; place(); }); addEventListener('resize', place); document.fonts.ready.then(place);
 let open = false, busy = false;
-function done() { open = !open; busy = false; play.textContent = open ? 'Birleştir' : 'Parçalara ayır'; tags.forEach(el => el.classList.toggle('on', open)); }
+function done() { open = !open; busy = false; swapText(play.firstChild, open ? 'Birleştir' : 'Parçalara ayır'); tags.forEach(el => el.classList.toggle('on', open)); }
 async function toggle() {
   if (busy) return; busy = true; const v = open ? vC : vO, o = open ? vO : vC;
   tags.forEach(el => el.classList.remove('on'));
@@ -290,6 +388,9 @@ const show = () => { const c = pickOf('renk'), k = pickOf('tus_renk'), im = back
   im.onload = () => { im.style.opacity = 1; front.style.opacity = 0; front.alt = ''; [front, back] = [im, front]; im.onload = null; };
   im.alt = `${c.parentNode.textContent.trim()} kasa, ${k.parentNode.textContent.trim().toLocaleLowerCase('tr')} tuş takımı`;
   im.src = `img/cfg_${c.value}_${k.value}.webp`; };
+// fetch a photo as soon as its swatch is pointed at, so the change feels instant
+$$('.sws label').forEach(l => l.addEventListener('pointerenter', () => { const i = l.querySelector('input'), c = i.name === 'renk' ? i : pickOf('renk'), k = i.name === 'renk' ? pickOf('tus_renk') : i;
+  new Image().src = `img/cfg_${c.value}_${k.value}.webp`; }));
 $$('input[name=renk],input[name=tus_renk]').forEach(r => r.addEventListener('change', () => { show();
   const u = new URL(location); u.searchParams.set('kasa', pickOf('renk').value); u.searchParams.set('tus', pickOf('tus_renk').value); history.replaceState(null, '', u); }));
 { const q = new URLSearchParams(location.search); let hit = false;
@@ -297,16 +398,26 @@ $$('input[name=renk],input[name=tus_renk]').forEach(r => r.addEventListener('cha
   if (hit) show(); }
 
 // ---------- form ----------
-const fmt = () => $('#fiyatout').textContent = Number(rng.value).toLocaleString('tr-TR') + ' ₺' + (rng.value === rng.max ? '+' : '');
+const out = $('#fiyatout'); let was = +rng.value;
+function fmt() {
+  const v = +rng.value, old = out.dataset.v || '', now = v.toLocaleString('tr-TR') + ' ₺' + (rng.value === rng.max ? '+' : '');
+  rng.style.setProperty('--p', `calc(12px + (100% - 24px) * ${(v - rng.min) / (rng.max - rng.min)})`); rng.setAttribute('aria-valuetext', now);
+  out.style.setProperty('--dir', v >= was ? 1 : -1); was = v; out.dataset.v = now;
+  if (old.length !== now.length) return out.textContent = now;
+  out.replaceChildren(...[...now].map((ch, i) => { if (ch === old[i]) return ch; const s = document.createElement('span'); s.className = 'slot'; s.innerHTML = `<i aria-hidden="true">${old[i]}</i><b>${ch}</b>`; return s; }));
+}
 rng.oninput = fmt; fmt();
-f.addEventListener('input', () => { err.textContent = ''; f.eposta.removeAttribute('aria-invalid'); });
+const clearErr = () => { err.textContent = ''; [f.eposta, f.kvkk].forEach(el => el.removeAttribute('aria-invalid')); };
+const say = (el, msg) => { el.closest('.fld').append(err); err.textContent = msg; };   // the message sits under the field it is about
+const fail = (el, shake, msg) => { say(el, msg); el.setAttribute('aria-invalid', 'true'); el.focus(); shake.classList.remove('shake'); void shake.offsetWidth; shake.classList.add('shake'); };
+f.addEventListener('input', clearErr);
 f.addEventListener('submit', async e => {
-  e.preventDefault(); err.textContent = ''; f.eposta.removeAttribute('aria-invalid');
+  e.preventDefault(); clearErr();
   const d = new FormData(f);
   if (d.get('website')) return;                       // bot honeypot
   const email = String(d.get('eposta') || '').trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Geçerli bir e-posta yaz.'; f.eposta.setAttribute('aria-invalid', 'true'); f.eposta.focus(); return; }
-  if (!d.get('kvkk')) { err.textContent = 'Göndermek için onay kutusunu işaretle.'; f.kvkk.focus(); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail(f.eposta, f.eposta, 'Geçerli bir e-posta yaz.');
+  if (!d.get('kvkk')) return fail(f.kvkk, $('.consent'), 'Göndermek için onay kutusunu işaretle.');
   const data = Object.fromEntries([...new Set(d.keys())].filter(k => k !== 'website').map(k => [k, k === 'agri' ? d.getAll(k) : d.get(k)]));
   data.eposta = email; data.zaman = new Date().toISOString(); data.kaynak = location.href;
   const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
@@ -320,13 +431,13 @@ f.addEventListener('submit', async e => {
     }
     f.hidden = true; $('#done').hidden = false; $('#done').focus({ preventScroll: true }); $('#talep').scrollIntoView();
   } catch (x) {
-    err.textContent = 'Gönderilemedi. Bağlantını kontrol edip tekrar dene.'; btn.disabled = false;
+    say(btn, 'Gönderilemedi. Bağlantını kontrol edip tekrar dene.'); btn.disabled = false;
   }
 });
 $('#share').onclick = async () => {
   const u = location.href.split('#')[0];
   if (navigator.share) navigator.share({ title: 'İKİZ Türkçe split klavye', url: u }).catch(() => {});
-  else { await navigator.clipboard.writeText(u); $('#share').textContent = 'Bağlantı kopyalandı'; }
+  else { await navigator.clipboard.writeText(u); swapText($('#share').firstChild, 'Bağlantı kopyalandı'); }
 };
 </script>
 </body>
