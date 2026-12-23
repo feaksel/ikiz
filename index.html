@@ -350,7 +350,8 @@ function fold(open) {
   if (open !== first) tent.currentTime = Math.max(0, 2 * MID - t);      // turn around at the same leg position
   tent.play().then(() => requestAnimationFrame(watchLegs), () => { tent.currentTime = open ? MID : 0; });
 }
-function watchLegs() { if (tent.paused) return; if (stopAt === MID && tent.currentTime >= MID && tent.currentTime < MID + .5) tent.pause(); else requestAnimationFrame(watchLegs); }
+function watchLegs() { if (tent.paused) return; if (stopAt !== MID || tent.currentTime < MID) return requestAnimationFrame(watchLegs);
+  tent.pause(); if (tent.currentTime > MID + .05) tent.currentTime = MID; }   // a stalled page can run past the open position
 $$('input[name=ayak]').forEach(r => r.addEventListener('change', () => fold(r.value === '1')));
 new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { tent.src = 'img/loop_tent.mp4'; ob.disconnect(); } }, { rootMargin: '600px' }).observe(tent);
 new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); setTimeout(() => { const o = $('input[name=ayak][value="1"]'); if (!o.checked) { o.checked = true; fold(true); } }, 500); } }, { threshold: .6 }).observe(tent);
